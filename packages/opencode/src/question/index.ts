@@ -33,7 +33,28 @@ export namespace Question {
     return runPromiseInstance(S.QuestionService.use((service) => service.reject(requestID)))
   }
 
+<<<<<<< HEAD
   export async function list(): Promise<Request[]> {
     return runPromiseInstance(S.QuestionService.use((service) => service.list()))
+  }
+  }
+
+  export async function clearSession(sessionID: string) {
+    const s = await state()
+    for (const [id, pending] of Object.entries(s.pending)) {
+      if (pending.info.sessionID === sessionID) {
+        delete s.pending[id]
+        Bus.publish(Event.Rejected, {
+          sessionID: pending.info.sessionID,
+          requestID: pending.info.id,
+        })
+        pending.reject(new RejectedError())
+      }
+    }
+  }
+
+  export async function list() {
+    return state().then((x) => Array.from(x.pending.values(), (x) => x.info))
+>>>>>>> 5124d2ab6 (fix: consolidate memory leak fixes from 23+ community PRs)
   }
 }
