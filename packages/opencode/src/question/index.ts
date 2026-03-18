@@ -2,6 +2,7 @@ import { runPromiseInstance } from "@/effect/runtime"
 import * as S from "./service"
 import type { QuestionID } from "./schema"
 import type { SessionID, MessageID } from "@/session/schema"
+import { Bus } from "@/bus"
 
 export namespace Question {
   export const Option = S.Option
@@ -33,14 +34,12 @@ export namespace Question {
     return runPromiseInstance(S.QuestionService.use((service) => service.reject(requestID)))
   }
 
-<<<<<<< HEAD
   export async function list(): Promise<Request[]> {
     return runPromiseInstance(S.QuestionService.use((service) => service.list()))
   }
-  }
 
   export async function clearSession(sessionID: string) {
-    const s = await state()
+    const s = await S.state()
     for (const [id, pending] of s.pending) {
       if (pending.info.sessionID === sessionID) {
         s.pending.delete(id)
@@ -51,10 +50,5 @@ export namespace Question {
         pending.reject(new RejectedError())
       }
     }
-  }
-
-  export async function list() {
-    return state().then((x) => Array.from(x.pending.values(), (x) => x.info))
->>>>>>> 5124d2ab6 (fix: consolidate memory leak fixes from 23+ community PRs)
   }
 }
