@@ -689,6 +689,20 @@ export namespace Session {
     }
   })
 
+  export const cleanupSubagents = fn(SessionID.zod, async (sessionID) => {
+    // Clean up completed subagent sessions (those with this session as parent)
+    // Subagents are deleted during compaction to free space while preserving history
+    const childSessions = await children(sessionID)
+    for (const child of childSessions) {
+      // Only cleanup subagents that are complete (have a completed last message)
+      const msgs = await messages({ sessionID: child.id, limit: 1 })
+      const lastMessage = msgs[0]
+      if (lastMessage && lastMessage.info.role === "assistant" && lastMessage.info.time.completed) {
+        await remove(child.id).catch(() => {})
+      }
+    }
+  })
+
   export const updateMessage = fn(MessageV2.Info, async (msg) => {
     const time_created = msg.time.created
     const { id, sessionID, ...data } = msg

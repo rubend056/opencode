@@ -296,6 +296,8 @@ When constructing the summary, try to stick to this template:
       }
     }
     if (processor.message.error) return "stop"
+    // Clean up completed subagent sessions to free space while preserving history
+    await Session.cleanupSubagents(input.sessionID).catch(() => {})
     Bus.publish(Event.Compacted, { sessionID: input.sessionID })
     return "continue"
   }

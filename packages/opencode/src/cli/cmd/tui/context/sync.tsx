@@ -212,6 +212,7 @@ export const { use: useSync, provider: SyncProvider } = createSimpleContext({
               }),
             )
           }
+          deletedSessions.add(event.properties.info.id)
           break
         }
         case "session.updated": {
@@ -446,6 +447,7 @@ export const { use: useSync, provider: SyncProvider } = createSimpleContext({
     })
 
     const fullSyncedSessions = new Set<string>()
+    const deletedSessions = new Set<string>()
     let currentSessionID: string | undefined
     const result = {
       data: store,
@@ -473,6 +475,8 @@ export const { use: useSync, provider: SyncProvider } = createSimpleContext({
           return last.time.completed ? "idle" : "working"
         },
         async sync(sessionID: string) {
+          if (deletedSessions.has(sessionID)) return
+
           // Clean up previous session's data from memory when switching sessions
           if (currentSessionID && currentSessionID !== sessionID) {
             const oldMessages = store.message[currentSessionID]
