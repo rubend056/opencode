@@ -13,6 +13,7 @@ export namespace FileTimeService {
     readonly get: (sessionID: SessionID, file: string) => Effect.Effect<Date | undefined>
     readonly assert: (sessionID: SessionID, filepath: string) => Effect.Effect<void>
     readonly withLock: <T>(filepath: string, fn: () => Promise<T>) => Effect.Effect<T>
+    readonly clearSession: (sessionID: SessionID) => Effect.Effect<void>
   }
 }
 
@@ -91,6 +92,10 @@ export class FileTimeService extends ServiceMap.Service<FileTimeService, FileTim
           const lock = getLock(filepath)
           return yield* Effect.promise(fn).pipe(lock.withPermits(1))
         }),
+
+        clearSession: Effect.fn("FileTimeService.clearSession")(function* (sessionID: SessionID) {
+          reads.delete(sessionID)
+        }),
       })
     }),
   )
@@ -111,5 +116,9 @@ export namespace FileTime {
 
   export async function withLock<T>(filepath: string, fn: () => Promise<T>): Promise<T> {
     return runPromiseInstance(FileTimeService.use((s) => s.withLock(filepath, fn)))
+  }
+
+  export async function clearSession(sessionID: SessionID) {
+    return runPromiseInstance(FileTimeService.use((s) => s.clearSession(sessionID)))
   }
 }

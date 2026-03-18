@@ -113,6 +113,7 @@ export namespace PermissionEffect {
     readonly ask: (input: z.infer<typeof AskInput>) => Effect.Effect<void, Error>
     readonly reply: (input: z.infer<typeof ReplyInput>) => Effect.Effect<void>
     readonly list: () => Effect.Effect<Request[]>
+    readonly clearSession: (sessionID: SessionID) => Effect.Effect<void>
   }
 
   interface PendingEntry {
@@ -238,7 +239,21 @@ export namespace PermissionEffect {
         return Array.from(pending.values(), (item) => item.info)
       })
 
-      return Service.of({ ask, reply, list })
+      const clearSession = Effect.fn("PermissionService.clearSession")(function* (sessionID: SessionID) {
+        for (const [id, item] of pending.entries()) {
+          if (item.info.sessionID === sessionID) {
+            pending.delete(id)
+            void Bus.publish(Event.Replied, {
+              sessionID: item.info.sessionID,
+              requestID: item.info.id,
+              reply: "reject",
+            })
+            yield* Deferred.fail(item.deferred, new RejectedError())
+          }
+        }
+      })
+
+      return Service.of({ ask, reply, list, clearSession })
     }),
   )
 }

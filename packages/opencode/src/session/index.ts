@@ -673,8 +673,7 @@ export namespace Session {
       // Clean up per-session state before deleting
       await PermissionNext.clearSession(sessionID)
       await Question.clearSession(sessionID)
-      const ft = FileTime.state()
-      delete ft.read[sessionID]
+      await FileTime.clearSession(sessionID)
       await unshare(sessionID).catch(() => {})
       // CASCADE delete handles messages and parts automatically
       Database.use((db) => {

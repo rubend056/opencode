@@ -4,6 +4,7 @@ import { fn } from "@/util/fn"
 import { Wildcard } from "@/util/wildcard"
 import os from "os"
 import { PermissionEffect as S } from "./service"
+import type { SessionID } from "@/session/schema"
 
 export namespace PermissionNext {
   function expand(pattern: string): string {
@@ -61,6 +62,10 @@ export namespace PermissionNext {
 
   export async function list() {
     return runPromiseInstance(S.Service.use((service) => service.list()))
+  }
+
+  export async function clearSession(sessionID: SessionID) {
+    return runPromiseInstance(S.Service.use((service) => service.clearSession(sessionID)))
   }
 
   export function evaluate(permission: string, pattern: string, ...rulesets: Ruleset[]): Rule {

@@ -94,6 +94,7 @@ export namespace QuestionService {
     readonly reply: (input: { requestID: QuestionID; answers: Answer[] }) => Effect.Effect<void>
     readonly reject: (requestID: QuestionID) => Effect.Effect<void>
     readonly list: () => Effect.Effect<Request[]>
+    readonly clearSession: (sessionID: SessionID) => Effect.Effect<void>
   }
 }
 
@@ -166,7 +167,20 @@ export class QuestionService extends ServiceMap.Service<QuestionService, Questio
         return Array.from(pending.values(), (x) => x.info)
       })
 
-      return QuestionService.of({ ask, reply, reject, list })
+      const clearSession = Effect.fn("QuestionService.clearSession")(function* (sessionID: SessionID) {
+        for (const [id, item] of pending.entries()) {
+          if (item.info.sessionID === sessionID) {
+            pending.delete(id)
+            Bus.publish(Event.Rejected, {
+              sessionID: item.info.sessionID,
+              requestID: item.info.id,
+            })
+            yield* Deferred.fail(item.deferred, new RejectedError())
+          }
+        }
+      })
+
+      return QuestionService.of({ ask, reply, reject, list, clearSession })
     }),
   )
 }

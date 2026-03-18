@@ -38,17 +38,7 @@ export namespace Question {
     return runPromiseInstance(S.QuestionService.use((service) => service.list()))
   }
 
-  export async function clearSession(sessionID: string) {
-    const s = await S.state()
-    for (const [id, pending] of s.pending) {
-      if (pending.info.sessionID === sessionID) {
-        s.pending.delete(id)
-        Bus.publish(Event.Rejected, {
-          sessionID: pending.info.sessionID,
-          requestID: pending.info.id,
-        })
-        pending.reject(new RejectedError())
-      }
-    }
+  export async function clearSession(sessionID: SessionID) {
+    return runPromiseInstance(S.QuestionService.use((service) => service.clearSession(sessionID)))
   }
 }
